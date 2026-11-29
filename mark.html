@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#12433F">
+<title>Mark Verses</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Figtree:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,600&display=swap">
+<style>
+:root{
+  --bg:#F6F4EE; --page:#FFFDF8; --surface:#FFFFFF; --surface-2:#ECEFEA; --ink:#12302D; --muted:#5C706C;
+  --line:#DCE2DD; --accent:#12433F; --accent-ink:#FFFFFF; --brass:#A57F35; --danger:#A33B2B;
+  --hl:#F1E3BF; --hl-ink:#12302D; --ok:#2F7A4F;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0D1716; --page:#111E1C; --surface:#15221F; --surface-2:#1C2C29; --ink:#E4ECE9; --muted:#95A9A4;
+    --line:#2A3D39; --accent:#5FB3A6; --accent-ink:#0B1614; --brass:#D6B26A; --danger:#E27B69;
+    --hl:#3B3522; --hl-ink:#F5EBD2; --ok:#6CC08F;
+    color-scheme:dark;
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:230px}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:5;background:var(--accent);color:var(--accent-ink);padding:10px 16px 12px}
+.top{display:flex;align-items:center;gap:10px;max-width:760px;margin:0 auto}
+.top h1{font-family:Newsreader,Georgia,serif;font-weight:600;font-size:1.2rem;margin:0;line-height:1.2;flex:1}
+.top a{color:inherit;font-size:.85rem;opacity:.85;white-space:nowrap}
+.sub{max-width:760px;margin:2px auto 0;font-size:.82rem;opacity:.85;font-variant-numeric:tabular-nums}
+.bar{height:4px;background:rgba(255,255,255,.25);border-radius:2px;max-width:760px;margin:8px auto 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brass);width:0}
+main{max-width:760px;margin:0 auto;padding:12px 16px}
+.help{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:.92rem;margin-bottom:12px}
+.help summary{font-weight:600;cursor:pointer}
+.help ol{margin:8px 0 0;padding-left:20px}
+.help li{margin:3px 0}
+.page{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 6px;padding:8px 0;border-bottom:2px solid var(--brass)}
+.page h2{font-family:Newsreader,Georgia,serif;font-size:1.1rem;margin:0;color:var(--accent)}
+.page .pc{font-size:.82rem;color:var(--muted);font-variant-numeric:tabular-nums;flex:1}
+.page .pc.done{color:var(--ok);font-weight:600}
+.page button{border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:10px;padding:8px 12px;font-size:.85rem;font-weight:600;min-height:40px}
+.row{display:grid;grid-template-columns:44px 1fr;gap:4px 10px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:8px}
+.row.cur{background:var(--hl);color:var(--hl-ink)}
+.row.sel{outline:2px solid var(--accent);outline-offset:-2px}
+.num{font-weight:700;font-variant-numeric:tabular-nums;color:var(--brass);text-align:center;line-height:1.2}
+.num small{display:block;font-weight:500;font-size:.72rem;color:var(--muted)}
+.row.cur .num small{color:inherit;opacity:.75}
+.txt{font-family:"Amiri Quran","Amiri",serif;font-size:1.35rem;line-height:2.1;direction:rtl;text-align:right;cursor:pointer}
+.meta{grid-column:2;display:flex;align-items:center;gap:8px;font-size:.8rem;color:var(--muted);flex-wrap:wrap}
+.row.cur .meta{color:inherit}
+.tick{color:var(--ok);font-weight:700}
+.guess{opacity:.8}
+.nudge{display:none;gap:6px;grid-column:1/-1;flex-wrap:wrap;margin-top:6px}
+.row.sel .nudge{display:flex}
+.nudge button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:.85rem;min-height:40px}
+.nudge button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--page);border-top:1px solid var(--line);padding:10px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+.pin{max-width:760px;margin:0 auto}
+.now{display:flex;justify-content:space-between;gap:8px;font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:8px}
+.now b{color:var(--ink)}
+.tap{display:block;width:100%;min-height:72px;border:0;border-radius:14px;background:var(--brass);color:#1b1405;font-weight:700;font-size:1.15rem;letter-spacing:.01em}
+.tap:active{transform:scale(.99);filter:brightness(.95)}
+.tap:disabled{opacity:.45}
+.ctrls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.ctrls button{min-height:48px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:.85rem;font-weight:600;padding:4px}
+.ctrls button.play{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.status{min-height:1.3em;font-size:.82rem;margin-top:6px;color:var(--muted)}
+.status.err{color:var(--danger)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 14px}
+.tools button{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:10px 12px;font-size:.88rem;font-weight:600;min-height:44px}
+.tools button.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Mark Verses · Al-Muhaisni</h1><a href="./">← Hifz Loop</a></div>
+  <div class="sub" id="sub">Al-Baqarah · loading…</div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+
+<main>
+  <details class="help" id="help" open>
+    <summary>How this works</summary>
+    <ol>
+      <li>Work a page at a time: press <b>▶ Play this page</b> on a page heading. It stops by itself at the end of the page. The highlighted verse is the one you're hearing.</li>
+      <li>The moment you hear the <b>next verse begin</b>, tap the big gold button. That verse gets a green tick.</li>
+      <li>Missed it? Tap <b>Undo</b>, or tap a verse's text to select it, then nudge its start earlier or later and press <b>Hear start</b> to check.</li>
+      <li>Your work saves on this phone as you go, and Hifz Loop uses it straight away. When you finish a session, tap <b>Download file</b> and send it to Claude or upload it to GitHub.</li>
+    </ol>
+  </details>
+  <div class="tools">
+    <button class="main" id="btnResume">Continue from first unticked verse</button>
+    <button id="btnDownload">Download file</button>
+  </div>
+  <div id="list"></div>
+</main>
+
+<div class="panel">
+  <div class="pin">
+    <div class="now"><span>Hearing <b id="nowV">—</b></span><span id="nowT">0:00</span></div>
+    <button class="tap" id="btnTap">Next verse starts NOW</button>
+    <div class="ctrls">
+      <button id="btnBack" aria-label="Back 5 seconds">−5s</button>
+      <button class="play" id="btnPlay">Play</button>
+      <button id="btnFwd" aria-label="Forward 5 seconds">+5s</button>
+      <button id="btnUndo">Undo</button>
+    </div>
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+  </div>
+</div>
+
+<audio id="au" preload="auto"></audio>
+
+<script>
+const SURAH = 2, COUNT = 286, KEY = "hl.muh." + SURAH;
+const FILE = "timings-muhaisni-002.json";
+const LAG = 0.25;            // typical reaction delay when tapping
+const $ = id => document.getElementById(id);
+const store = {
+  get(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ return false; } }
+};
+const fmt = s => { s = Math.max(0, s); const m = Math.floor(s/60), x = (s - m*60); return `${m}:${x.toFixed(1).padStart(4,"0")}`; };
+
+let T = null;          // {url, duration, starts[287], checked[287], saved}
+let ptr = 1;           // verse currently being heard
+let sel = -1;          // verse selected for nudging
+let undoStack = [];
+let rows = [];
+let pages = [];       // [{n, from, to, el}]
+let pageOf = [];      // verse -> index in pages
+let pageEnd = null;   // stop time when playing a single page
+const au = $("au");
+
+function setStatus(m, err=false){ const s = $("status"); s.textContent = m; s.className = "status" + (err ? " err" : ""); }
+
+async function loadTimings(){
+  let file = null;
+  try{ file = await fetch(FILE, {cache:"no-store"}).then(r => r.ok ? r.json() : null); }catch(e){}
+  const local = store.get(KEY);
+  T = (local && (!file || (local.saved||0) >= (file.saved||0))) ? local : file;
+  if (!T){ setStatus("Couldn't load the timings file. Check your connection and reload.", true); return false; }
+  if (!T.checked) T.checked = new Array(COUNT+1).fill(false);
+  return true;
+}
+function save(){
+  T.saved = Date.now();
+  if (!store.set(KEY, T)) setStatus("Couldn't save on this phone. Download the file to keep your work.", true);
+  updateProgress();
+}
+function updateProgress(){
+  const n = T.checked.slice(1).filter(Boolean).length;
+  $("sub").textContent = `Al-Baqarah · ${n} of ${COUNT} verses ticked`;
+  $("bar").style.width = (n / COUNT * 100).toFixed(1) + "%";
+}
+
+async function loadText(){
+  try{
+    const j = await fetch(`https://api.alquran.cloud/v1/surah/${SURAH}/quran-uthmani`).then(r => r.json());
+    return j.data.ayahs.map(a => ({text:a.text, page:a.page}));
+  }catch(e){ return null; }
+}
+function stripBism(t){
+  const w = t.split(/\s+/);
+  const plain = s => s.replace(/[ً-ٰٟۖ-ۭـ]/g,"").replace(/ٱ/g,"ا");
+  return (w.length > 4 && plain(w.slice(0,4).join(" ")) === "بسم الله الرحمن الرحيم") ? w.slice(4).join(" ") : t;
+}
+
+function render(text){
+  const box = $("list"); box.innerHTML = ""; rows = [null];
+  for (let v = 1; v <= COUNT; v++){
+    const r = document.createElement("div");
+    r.className = "row"; r.dataset.v = v;
+    const t = text ? (v === 1 ? stripBism(text[0].text) : text[v-1].text) : `Verse ${v}`;
+    const pg = text ? text[v-1].page : null;
+    if (pg !== null && (!pages.length || pages[pages.length-1].n !== pg)){
+      const h = document.createElement("div");
+      h.className = "page";
+      h.innerHTML = `<h2>Page ${pg}</h2><span class="pc"></span><button type="button">▶ Play this page</button>`;
+      const idx = pages.length;
+      h.querySelector("button").onclick = () => playPage(idx);
+      box.appendChild(h);
+      pages.push({n:pg, from:v, to:v, el:h});
+    }
+    if (pg !== null){ pages[pages.length-1].to = v; pageOf[v] = pages.length-1; }
+    r.innerHTML = `
+      <div class="num">${v}<small class="st"></small></div>
+      <div class="txt" role="button" tabindex="0" aria-label="Select verse ${v}"></div>
+      <div class="meta"><span class="state"></span></div>
+      <div class="nudge">
+        <button data-d="-1">−1s</button><button data-d="-0.25">−¼s</button>
+        <button data-d="0.25">+¼s</button><button data-d="1">+1s</button>
+        <button class="main" data-hear="1">▶ Hear start</button>
+        <button data-tick="1">✓ Tick</button>
+      </div>`;
+    r.querySelector(".txt").textContent = t;
+    r.querySelector(".txt").addEventListener("click", () => select(v));
+    r.querySelector(".txt").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); select(v); } });
+    r.querySelectorAll("[data-d]").forEach(b => b.onclick = () => nudge(v, +b.dataset.d));
+    r.querySelector("[data-hear]").onclick = () => hear(v);
+    r.querySelector("[data-tick]").onclick = () => { pushUndo(); T.checked[v] = true; save(); paintRow(v); };
+    box.appendChild(r); rows.push(r);
+    paintRow(v);
+  }
+}
+function paintRow(v){
+  const r = rows[v]; if (!r) return;
+  r.querySelector(".st").textContent = fmt(T.starts[v]);
+  r.querySelector(".state").innerHTML = T.checked[v] ? `<span class="tick">✓ ticked</span>` : `<span class="guess">guessed start</span>`;
+  if (pageOf[v] !== undefined) paintPage(pageOf[v]);
+}
+function paintPage(k){
+  const p = pages[k]; if (!p) return;
+  let n = 0; for (let v = p.from; v <= p.to; v++) if (T.checked[v]) n++;
+  const total = p.to - p.from + 1, pc = p.el.querySelector(".pc");
+  pc.textContent = `Verses ${p.from}–${p.to} · ${n} of ${total} ticked`;
+  pc.classList.toggle("done", n === total);
+}
+/* Play one page from just before its first verse, and stop where the next page begins. */
+function playPage(k){
+  const p = pages[k];
+  pageEnd = p.to < COUNT ? T.starts[p.to + 1] : T.duration;
+  seekPlay(T.starts[p.from] - 0.6, p.from);
+  $("help").open = false;
+  setStatus(`Playing page ${p.n} (verses ${p.from}–${p.to}).`);
+}
+function setPtr(v, scroll){
+  if (rows[ptr]) rows[ptr].classList.remove("cur");
+  ptr = Math.max(1, Math.min(COUNT, v));
+  rows[ptr].classList.add("cur");
+  $("nowV").textContent = `verse ${ptr}`;
+  $("btnTap").disabled = ptr >= COUNT;
+  $("btnTap").textContent = ptr >= COUNT ? "Last verse" : `Verse ${ptr+1} starts NOW`;
+  if (scroll && Date.now() - userScrollAt > 3000) rows[ptr].scrollIntoView({block:"center", behavior:"smooth"});
+}
+function select(v){
+  if (sel > 0 && rows[sel]) rows[sel].classList.remove("sel");
+  sel = (sel === v) ? -1 : v;
+  if (sel > 0) rows[sel].classList.add("sel");
+}
+
+/* Keep starts in order: a verse can't start before the one before it. */
+function clampStart(v, t){
+  const lo = (T.starts[v-1] ?? 0) + 0.3;
+  const hi = v < COUNT ? T.starts[v+1] - 0.3 : T.duration - 0.3;
+  return Math.min(Math.max(t, lo), hi);
+}
+/* After fixing verse v by `delta`, shift the following unticked guesses by
+   the same amount, up to the next ticked verse — guesses tend to drift together. */
+function shiftFollowing(v, delta){
+  for (let k = v+1; k <= COUNT && !T.checked[k]; k++){
+    T.starts[k] = Math.max(T.starts[k-1] + 0.3, T.starts[k] + delta);
+    paintRow(k);
+  }
+}
+function pushUndo(){ undoStack.push({starts:T.starts.slice(), checked:T.checked.slice(), ptr}); if (undoStack.length > 50) undoStack.shift(); }
+
+function tapNow(){
+  if (!T || ptr >= COUNT) return;
+  const v = ptr + 1;
+  if (au.paused){ setStatus("Press Play first, then tap as the verse begins."); return; }
+  pushUndo();
+  const old = T.starts[v];
+  // the later verse must not start before the new tap; shift it along if needed
+  const t = Math.max((T.starts[v-1] ?? 0) + 0.3, au.currentTime - LAG);
+  T.starts[v] = Math.min(t, T.duration - 0.3);
+  T.checked[v] = true;
+  shiftFollowing(v, T.starts[v] - old);
+  paintRow(v); save();
+  setPtr(v, true);
+  setStatus(`Verse ${v} marked at ${fmt(T.starts[v])}.`);
+}
+function undo(){
+  const u = undoStack.pop();
+  if (!u){ setStatus("Nothing to undo."); return; }
+  T.starts = u.starts; T.checked = u.checked; save();
+  for (let v = 1; v <= COUNT; v++) paintRow(v);
+  setPtr(u.ptr, true);
+  setStatus("Undone.");
+}
+function nudge(v, d){
+  pushUndo();
+  const old = T.starts[v];
+  T.starts[v] = clampStart(v, old + d);
+  shiftFollowing(v, T.starts[v] - old);
+  paintRow(v); save();
+  hear(v);
+}
+
+/* Play from a verse's start; the page keeps following along from there. */
+let hearTimer = null;
+function seekPlay(t, v){
+  clearTimeout(hearTimer);
+  setPtr(v, true);
+  try{ au.currentTime = Math.max(0, t); }catch(e){}
+  au.play().catch(err => { if (err.name !== "AbortError") setStatus("Tap Play to start the audio.", true); });
+}
+function hear(v){ pageEnd = null; seekPlay(T.starts[v] - 0.6, v); }
+
+/* While playing, move the highlight using the ticked/guessed starts —
+   but never past the next unticked verse, so the gold button stays in sync. */
+let userScrollAt = 0;
+["touchmove","wheel"].forEach(ev => window.addEventListener(ev, () => { userScrollAt = Date.now(); }, {passive:true}));
+au.addEventListener("timeupdate", () => {
+  $("nowT").textContent = fmt(au.currentTime);
+  if (!T) return;
+  const ct = au.currentTime;
+  if (pageEnd !== null && ct >= pageEnd){
+    au.pause(); pageEnd = null;
+    const p = pages[pageOf[ptr]];
+    setStatus(p ? `End of page ${p.n}. Press Play to keep going, or pick another page.` : "End of page.");
+    return;
+  }
+  // if the user jumped back before the current verse, follow them back
+  while (ptr > 1 && ct < T.starts[ptr] - 0.8) setPtr(ptr - 1, true);
+  // move forward only across verses already ticked
+  while (ptr < COUNT && T.checked[ptr+1] && ct >= T.starts[ptr+1]) setPtr(ptr + 1, true);
+});
+au.addEventListener("play", () => $("btnPlay").textContent = "Pause");
+au.addEventListener("pause", () => $("btnPlay").textContent = "Play");
+au.addEventListener("waiting", () => setStatus("Loading audio…"));
+au.addEventListener("playing", () => { if ($("status").textContent === "Loading audio…") setStatus(""); });
+au.addEventListener("error", () => setStatus("Couldn't load the recording. Check your connection, then press Play.", true));
+
+$("btnPlay").onclick = () => {
+  if (!T) return;
+  if (au.paused){
+    if (au.currentTime === 0) seekPlay(T.starts[ptr] - 0.6, ptr);
+    else au.play().catch(() => setStatus("Tap Play again to start the audio.", true));
+  } else au.pause();
+};
+$("btnBack").onclick = () => { au.currentTime = Math.max(0, au.currentTime - 5); };
+$("btnFwd").onclick = () => { au.currentTime = Math.min(T.duration, au.currentTime + 5); };
+$("btnTap").onclick = tapNow;
+$("btnUndo").onclick = undo;
+$("btnResume").onclick = () => {
+  let v = 1; while (v <= COUNT && T.checked[v]) v++;
+  if (v > COUNT){ setStatus("Every verse is ticked. Download the file to finish."); return; }
+  pageEnd = null;
+  const from = Math.max(1, v - 1);       // start one verse earlier so you can catch the beginning
+  seekPlay(T.starts[from] - 0.6, from);
+  $("help").open = false;
+};
+$("btnDownload").onclick = () => {
+  const blob = new Blob([JSON.stringify(T)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = FILE;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  setStatus(`Downloaded ${FILE}.`);
+};
+document.addEventListener("keydown", e => {
+  if (e.target.closest("button, [role=button]")) return;
+  if (e.code === "Space"){ e.preventDefault(); tapNow(); }
+});
+
+(async () => {
+  const [ok, text] = await Promise.all([loadTimings(), loadText()]);
+  if (!ok) return;
+  au.src = T.url;
+  render(text);
+  updateProgress();
+  setPtr(1, false);
+  if (!text) setStatus("Couldn't load the verse text. Marking still works.", true);
+})();
+</script>
+</body>
+</html>
