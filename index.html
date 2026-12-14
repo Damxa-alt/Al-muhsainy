@@ -256,7 +256,7 @@ const store = {
 };
 
 /* ---------- Settings UI ---------- */
-let ranges = store.get("hl.ranges") || [{s:2, from:10, to:25}];
+let ranges = store.get("am.ranges") || [{s:2, from:10, to:25}];
 const surahOptions = SURAHS.map(([n,c],i)=>`<option value="${i+1}">${i+1}. ${n} (${c})</option>`).join("");
 
 function renderRanges(){
@@ -307,10 +307,10 @@ document.querySelectorAll("[data-step]").forEach(b => b.addEventListener("click"
 $("gap").addEventListener("change", () => changed(false));
 $("reciter").addEventListener("change", () => changed(true));
 
-const saved = store.get("hl.opts");
+const saved = store.get("am.opts");
 if (saved){ for (const k of ["perVerse","rounds","gap","reciter"]) if (saved[k]!=null) $(k).value = saved[k]; }
-if (!store.get("hl.v2")){ $("gap").value = "0"; store.set("hl.v2", 1); }
-if (!store.get("hl.v3")){ $("reciter").value = "muhaisni"; store.set("hl.v3", 1); }
+if (!store.get("am.v2")){ $("gap").value = "0"; store.set("am.v2", 1); }
+if (!store.get("am.v3")){ $("reciter").value = "muhaisni"; store.set("am.v3", 1); }
 
 function opts(soft){
   const clamp = (id) => { const i=$(id); const v=Math.min(+i.max, Math.max(1, Math.round(+i.value)||1)); if (!soft) i.value=v; return v; };
@@ -325,7 +325,7 @@ function buildList(){
    Otherwise only repeat counts or the pause changed, which apply live. */
 function changed(rangeChanged, typing){
   const o = opts(typing);
-  store.set("hl.ranges", ranges); store.set("hl.opts", o);
+  store.set("am.ranges", ranges); store.set("am.opts", o);
   const newList = buildList();
   const plays = newList.length * o.perVerse * o.rounds;
   $("summary").innerHTML = `<b>${newList.length}</b> verse${newList.length===1?"":"s"} × <b>${o.perVerse}</b> each × <b>${o.rounds}</b> rounds = <b>${plays.toLocaleString()}</b> plays` +
@@ -520,9 +520,9 @@ $("closeSettings").onclick = closeSettings;
 $("sheetBack").addEventListener("click", e => { if (e.target === $("sheetBack")) closeSettings(); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("sheetBack").hidden) closeSettings(); });
 function applyTextSize(){ document.documentElement.style.setProperty("--ar-size", $("textSize").value); }
-$("textSize").value = store.get("hl.textSize") || "1.7rem";
+$("textSize").value = store.get("am.textSize") || "1.7rem";
 applyTextSize();
-$("textSize").addEventListener("change", () => { store.set("hl.textSize", $("textSize").value); applyTextSize(); });
+$("textSize").addEventListener("change", () => { store.set("am.textSize", $("textSize").value); applyTextSize(); });
 
 /* Two audio players take turns: while one recites, the other has the
    next verse already loaded, so it starts the instant the first ends. */
